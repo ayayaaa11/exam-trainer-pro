@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#10131b">
+  <meta name="description" content="Офлайн-тренажёр экзаменационных вопросов">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+  <title>Exam Trainer Pro</title>
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="#"><span class="brand-icon">✓</span><span>Exam Trainer <b>Pro</b></span></a>
+  <div class="top-actions"><span id="connection" class="status">● Offline ready</span><button id="themeBtn" class="icon-btn" aria-label="Сменить тему">☼</button></div>
+</header>
+<main class="shell">
+  <section class="hero">
+    <div><p class="eyebrow">PERSONAL STUDY SPACE</p><h1>Тренируйся.<br><em>Запоминай.</em></h1><p class="muted">Твоя база вопросов и прогресс всегда под рукой.</p></div>
+    <div class="hero-mark">ET<span>+</span></div>
+  </section>
+  <nav class="tabs" aria-label="Разделы">
+    <button class="tab active" data-page="practice">Практика</button>
+    <button class="tab" data-page="library">База вопросов</button>
+    <button class="tab" data-page="stats">Статистика</button>
+    <button class="tab" data-page="settings">Данные</button>
+  </nav>
+
+  <section id="practice" class="page active">
+    <div class="section-head"><div><p class="eyebrow">TRAINING MODE</p><h2>Практика</h2></div><span id="questionCount" class="pill">0 вопросов</span></div>
+    <div class="toolbar">
+      <label>Режим<select id="mode"><option value="infinite">Бесконечный</option><option value="exam">Экзамен · 20 вопросов</option></select></label>
+      <label>Порядок<select id="order"><option value="random">Случайный</option><option value="sequential">По порядку</option><option value="weak">Сначала сложные</option></select></label>
+      <button id="startBtn" class="primary">Начать заново</button>
+    </div>
+    <div id="emptyState" class="empty">
+      <div class="empty-symbol">＋</div><h3>Добавь свои вопросы</h3>
+      <p>Импортируй JSON или CSV-файл либо создай первый вопрос вручную в разделе «База вопросов».</p>
+      <button class="primary" data-goto="library">Открыть базу вопросов</button>
+    </div>
+    <article id="quizCard" class="quiz-card hidden">
+      <div class="quiz-meta"><span id="progressLabel">ВОПРОС 1</span><span id="sessionScore">0 верно</span></div>
+      <div class="progress"><span id="progressBar"></span></div>
+      <h3 id="questionText"></h3>
+      <div id="answers" class="answers"></div>
+      <div id="feedback" class="feedback hidden"></div>
+      <div class="quiz-footer"><button id="skipBtn" class="ghost">Пропустить</button><button id="nextBtn" class="primary" disabled>Следующий вопрос →</button></div>
+    </article>
+    <div id="examDone" class="empty hidden"><div class="empty-symbol">✓</div><h3>Тест завершён</h3><p id="examResult"></p><button id="againBtn" class="primary">Пройти ещё раз</button></div>
+  </section>
+
+  <section id="library" class="page">
+    <div class="section-head"><div><p class="eyebrow">YOUR QUESTION BANK</p><h2>База вопросов</h2></div><span id="libraryCount" class="pill">0 вопросов</span></div>
+    <div class="toolbar wrap"><input id="searchQuestions" placeholder="Поиск по вопросам…" aria-label="Поиск"><button id="importBtn" class="secondary">Импорт JSON / CSV</button><input id="fileInput" type="file" accept=".json,.csv,application/json,text/csv" hidden><button id="addBtn" class="primary">＋ Добавить</button></div>
+    <div id="questionList" class="question-list"></div>
+    <form id="questionForm" class="form-card hidden">
+      <h3 id="formTitle">Новый вопрос</h3>
+      <label>Текст вопроса<textarea id="qText" required rows="3" placeholder="Например: Какая команда показывает процессы?"></textarea></label>
+      <div class="form-grid">
+        <label>Вариант A<input id="a0" required></label><label>Вариант B<input id="a1" required></label>
+        <label>Вариант C<input id="a2"></label><label>Вариант D<input id="a3"></label>
+      </div>
+      <label>Правильный вариант<select id="correct"><option value="0">A</option><option value="1">B</option><option value="2">C</option><option value="3">D</option></select></label>
+      <label>Объяснение (необязательно)<textarea id="explanation" rows="2"></textarea></label>
+      <div class="form-actions"><button type="button" id="cancelForm" class="ghost">Отмена</button><button class="primary" type="submit">Сохранить вопрос</button></div>
+    </form>
+  </section>
+
+  <section id="stats" class="page">
+    <div class="section-head"><div><p class="eyebrow">PERFORMANCE</p><h2>Статистика</h2></div></div>
+    <div class="stats-grid">
+      <div class="stat-card"><span>Всего ответов</span><strong id="totalAnswers">0</strong></div>
+      <div class="stat-card"><span>Правильных</span><strong id="correctAnswers">0</strong></div>
+      <div class="stat-card"><span>Точность</span><strong id="accuracy">0%</strong></div>
+      <div class="stat-card"><span>Сложных вопросов</span><strong id="weakCount">0</strong></div>
+    </div>
+    <div class="panel"><h3>Последние ответы</h3><div id="history" class="history"><p class="muted">История пока пуста.</p></div></div>
+    <div class="panel"><h3>Работа над ошибками</h3><p class="muted">Здесь будут вопросы, на которые ты отвечал неправильно.</p><button id="practiceWeak" class="secondary">Повторить сложные вопросы</button></div>
+  </section>
+
+  <section id="settings" class="page">
+    <div class="section-head"><div><p class="eyebrow">PORTABILITY & BACKUP</p><h2>Данные</h2></div></div>
+    <div class="panel"><h3>Резервная копия</h3><p class="muted">Сохрани вопросы и статистику в JSON. Файл можно импортировать обратно на этом или другом устройстве.</p><div class="button-row"><button id="exportBtn" class="primary">Экспортировать всё</button><button id="exportQuestionsBtn" class="secondary">Только вопросы</button></div></div>
+    <div class="panel"><h3>Импорт вопросов</h3><p class="muted">Поддерживаются JSON и CSV. Импорт добавляет вопросы к существующей базе, не удаляя её.</p><button id="importBtn2" class="secondary">Выбрать файл</button></div>
+    <div class="panel"><h3>Установка</h3><p class="muted">Открой сайт в Safari, нажми «Поделиться» → «На экран Домой». После первого открытия дождись загрузки приложения, затем проверь его в авиарежиме.</p><p class="small muted">Данные хранятся локально на устройстве. Очистка данных сайта или удаление веб-приложения может привести к их потере. Делай резервные копии.</p></div>
+    <div class="panel danger-zone"><h3>Сброс данных</h3><p class="muted">Удалит вопросы, историю и статистику с этого устройства.</p><button id="resetBtn" class="danger">Удалить все данные</button></div>
+  </section>
+  <footer>EXAM TRAINER PRO <span>·</span> Локальное хранение · Без аккаунта</footer>
+</main>
+<div id="toast" class="toast" role="status"></div>
+<script src="app.js"></script>
+</body>
+</html>
